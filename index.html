@@ -3,148 +3,296 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FLAPBOARD - turn any screen into a split-flap board</title>
-<meta name="description" content="A split-flap board that runs in your TV's browser. Live weather, markets and your own words on real flipping letters. Free and open source.">
-<meta property="og:title" content="FLAPBOARD - turn any screen into a split-flap board">
-<meta property="og:description" content="A split-flap board that runs in your TV's browser. Live weather, markets and your own words on real flipping letters. Free and open source.">
+<title>Flapboard - Any screen, in motion</title>
+<meta name="description" content="A live split-flap board for the screens you already own. Open a link, press F, and let weather, markets, departures and your own words flip in real letters. Free and open source.">
+<meta name="theme-color" content="#f1eadc">
+<meta property="og:title" content="Flapboard - Any screen, in motion">
+<meta property="og:description" content="A live split-flap board for the screens you already own. Open a link, press F, walk away. Free and open source.">
+<meta property="og:type" content="website">
 <link rel="icon" href="app/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/ClashDisplay-Semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav">
-  <a class="brand" href="./">
-    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-    FLAPBOARD
-  </a>
-  <nav class="nav-links">
-    <a href="#shows">WHAT IT SHOWS</a>
-    <a href="#wall">ON A WALL</a>
-    <a href="#touch">TOUCH</a>
-    <a href="https://github.com/0xhzsa/flapboard">SOURCE</a>
-  </nav>
-  <a class="btn btn-primary nav-cta" href="app/">OPEN THE BOARD</a>
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="brand" href="./" aria-label="Flapboard home">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect class="bm-bg" width="32" height="32" rx="4"/>
+        <rect x="5" y="5.5" width="22" height="9.5" rx="1.5" fill="#d6ad66"/>
+        <rect class="bm-low" x="5" y="17" width="22" height="9.5" rx="1.5"/>
+      </svg>
+      <span class="brand-word">FLAPBOARD</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#shows">What it shows</a>
+      <a href="#wall">On a wall</a>
+      <a href="#touch">Touch</a>
+      <a href="https://github.com/0xhzsa/flapboard" rel="noopener">Source</a>
+    </nav>
+    <a class="btn btn-ink nav-cta" href="app/">Open the board
+      <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
 </header>
 
-<main>
+<main id="main">
 
-<!-- ======================= HERO ======================= -->
-<section class="hero">
-  <div class="hero-copy">
-    <h1>Turn any screen into a split-flap board.</h1>
-    <p class="sub">
-      Open a link, press F. Live weather, markets and your own words, on real
-      flipping letters. No account, no install.
-    </p>
-    <div class="hero-cta">
-      <a class="btn btn-primary btn-lg" href="app/">OPEN THE BOARD</a>
-      <a class="btn btn-ghost btn-lg" href="https://github.com/0xhzsa/flapboard">READ THE SOURCE</a>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>The browser split-flap board</p>
+        <h1 id="hero-title">Any screen,<br><span class="hero-indent">in motion.</span></h1>
+        <p class="hero-sub">A live split-flap board for the screens you already own. Open a link, press F, walk away.</p>
+        <div class="hero-cta">
+          <a class="btn btn-ink btn-lg" href="app/">Open the board
+            <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="btn btn-text btn-lg" href="https://github.com/0xhzsa/flapboard" rel="noopener">View source
+            <svg class="ic ic-ne" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="wall-frame" id="kineticWall" role="button" tabindex="0" aria-label="Kinetic gold tile wall, Ripple wave. Activate for the next wave.">
+          <p class="wall-fallback" aria-hidden="true">16 &times; 10<br>GOLD TILES</p>
+          <div class="wall-grid" id="wallGrid" data-scene="ripple" aria-hidden="true"></div>
+        </div>
+        <div class="wall-meta" aria-hidden="true">
+          <span class="wall-meta-left"><i class="live-dot"></i><span id="wallName">Ripple</span></span>
+          <span class="wall-meta-right"><span id="wallCount">01</span><span class="wall-sep">/</span>04<span class="wall-hint">Click for a wave</span></span>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="hero-board">
-    <div id="heroBoard" aria-label="A live split-flap board showing FLAPBOARD features"></div>
-    <p class="hero-caption"><span id="heroLabel">LOADING</span></p>
-  </div>
-</section>
-
-<!-- ======================= WHAT IT SHOWS ======================= -->
-<section id="shows" class="section">
-  <h2>It shows whatever you point it at.</h2>
-  <div class="clusters">
-
-    <div class="cluster">
-      <h3>Sky</h3>
-      <p>Pulled live, no API key, nothing to sign up for.</p>
-      <ul>
-        <li>Weather and forecast</li>
-        <li>Air quality</li>
-        <li>Sunrise and sunset</li>
-        <li>Moon phase</li>
-      </ul>
+  <section class="spec-strip" aria-label="Flapboard at a glance">
+    <div class="spec-inner">
+      <div class="spec"><span class="spec-num">22 &times; 6</span><span class="spec-label">flipping flaps on every slide</span></div>
+      <div class="spec"><span class="spec-num">16 &times; 10</span><span class="spec-label">gold tiles on this wall</span></div>
+      <div class="spec"><span class="spec-num">1</span><span class="spec-label">command to start the board</span></div>
+      <div class="spec"><span class="spec-num">0</span><span class="spec-label">accounts to create</span></div>
     </div>
+  </section>
 
-    <div class="cluster">
-      <h3>Money</h3>
-      <p>Feeds refresh on a timer while you are not looking.</p>
-      <ul>
-        <li>Crypto prices</li>
-        <li>Stock quotes</li>
-        <li>Headlines</li>
-        <li>Sports scores</li>
-        <li>Your own sales feed</li>
-      </ul>
+  <section id="shows" class="section shows" aria-labelledby="shows-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow"><span class="eyebrow-num">01</span><span class="eyebrow-mark" aria-hidden="true"></span>What it shows</p>
+          <h2 id="shows-title">Whatever you point it at.</h2>
+        </div>
+        <p class="text-lede">Weather, markets, the time, or a line you wrote yourself. Every slide lands in real flipping flaps, and the feeds refresh on their own.</p>
+      </div>
+
+      <div class="console" data-reveal>
+        <div class="console-bar">
+          <span class="console-brand"><i class="console-led" aria-hidden="true"></i>Flapboard</span>
+          <div class="console-tabs" role="tablist" aria-label="Live board slides">
+            <button class="console-tab is-active" type="button" role="tab" id="tab-clock" aria-selected="true" aria-controls="liveStage" data-slide="clock">Clock</button>
+            <button class="console-tab" type="button" role="tab" id="tab-departures" aria-selected="false" aria-controls="liveStage" data-slide="departures" tabindex="-1">Departures</button>
+            <button class="console-tab" type="button" role="tab" id="tab-events" aria-selected="false" aria-controls="liveStage" data-slide="events" tabindex="-1">What's on</button>
+            <button class="console-tab" type="button" role="tab" id="tab-words" aria-selected="false" aria-controls="liveStage" data-slide="words" tabindex="-1">Your words</button>
+          </div>
+          <span class="console-note">Live engine</span>
+        </div>
+        <div class="console-screen">
+          <div class="live-stage" id="liveStage" role="tabpanel" aria-labelledby="tab-clock">
+            <div id="liveBoard" role="img" aria-label="Live split-flap board showing the clock"></div>
+          </div>
+        </div>
+        <div class="console-foot">
+          <span>The real board engine, running on this page.</span>
+          <span>22 &times; 6 flaps</span>
+        </div>
+      </div>
+
+      <div class="catalogue">
+        <article class="cat-col" data-reveal>
+          <div class="cat-top"><span class="cat-index">01</span><h3>Sky</h3></div>
+          <p class="cat-lede">Pulled live, with no API key and nothing to sign up for.</p>
+          <ul>
+            <li>Weather and forecast</li>
+            <li>Air quality</li>
+            <li>Sunrise and sunset</li>
+            <li>Moon phase</li>
+          </ul>
+        </article>
+        <article class="cat-col" data-reveal="90">
+          <div class="cat-top"><span class="cat-index">02</span><h3>Money</h3></div>
+          <p class="cat-lede">Feeds refresh on a timer while nobody is looking.</p>
+          <ul>
+            <li>Crypto prices</li>
+            <li>Stock quotes</li>
+            <li>Headlines</li>
+            <li>Sports scores</li>
+            <li>Your own sales feed</li>
+          </ul>
+        </article>
+        <article class="cat-col" data-reveal="180">
+          <div class="cat-top"><span class="cat-index">03</span><h3>Yours</h3></div>
+          <p class="cat-lede">The part that makes it yours instead of a widget.</p>
+          <ul>
+            <li>Messages that change by the hour</li>
+            <li>Events and fight nights</li>
+            <li>A daily agenda and countdowns</li>
+            <li>QR menus and Wi-Fi codes</li>
+            <li>A full airport departures board</li>
+            <li>A cake recipe with a shopping list</li>
+          </ul>
+        </article>
+      </div>
     </div>
+  </section>
 
-    <div class="cluster">
-      <h3>Yours</h3>
-      <p>This is the part that makes it your board rather than a widget.</p>
-      <ul>
-        <li>Messages that change by the hour</li>
-        <li>Events and fight nights</li>
-        <li>A daily agenda</li>
-        <li>Countdowns</li>
-        <li>QR menus and wifi codes</li>
-        <li>A full airport departures board</li>
-        <li>A cake recipe, shopping list and all</li>
-      </ul>
+  <section id="wall" class="section wall" aria-labelledby="wall-title">
+    <div class="wrap wall-wrap">
+      <div class="wall-media" data-reveal>
+        <img class="wall-photo" src="assets/img/wall-living-room.jpg" width="1400" height="1000" alt="A bright living room with a wall-mounted screen above a light oak sideboard, beside a tall window and a cream armchair." loading="lazy" decoding="async">
+        <figure class="wall-detail">
+          <img src="assets/img/wall-sideboard.jpg" width="640" height="520" alt="A fluted oak sideboard with a black table lamp and ceramic vases in raking daylight." loading="lazy" decoding="async">
+        </figure>
+        <div class="wall-card">
+          <span class="wall-card-label">Any browser will do</span>
+          <p>A spare screen and one link. The room has a board.</p>
+        </div>
+      </div>
+      <div class="wall-copy">
+        <p class="eyebrow"><span class="eyebrow-num">02</span><span class="eyebrow-mark" aria-hidden="true"></span>On a wall</p>
+        <h2 id="wall-title">It runs on the screen you already own.</h2>
+        <p class="text-lede">A TV, a monitor on a shelf, an old tablet by the door. Anything with a browser can be a departure board, and a schedule keeps the messages changing while the room is empty.</p>
+        <ol class="steps">
+          <li>
+            <span class="step-num">01</span>
+            <div><h3>Open the link on the screen.</h3><p>TV, monitor, or a tablet by the door.</p></div>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <div><h3>Set your city, your words, your hours.</h3><p>Press S in the app, or send a setup link.</p></div>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <div><h3>Press F. Walk away.</h3><p>Fullscreen has no chrome, and the board keeps running.</p></div>
+          </li>
+        </ol>
+      </div>
     </div>
+  </section>
 
-  </div>
-</section>
-
-<!-- ======================= ON A WALL ======================= -->
-<section id="wall" class="band">
-  <div class="band-inner">
-    <h2>It runs on the screen you already own.</h2>
-    <p class="band-sub">
-      No stick PC, no controller, no monthly channel fee. Anything with a web
-      browser can be a departure board, and a schedule link means your messages
-      change by themselves while nobody is in the room.
-    </p>
-    <ol class="strip">
-      <li><p>Open the link on the screen.</p></li>
-      <li><p>Set your city, your words, your hours.</p></li>
-      <li><p>Press F. Walk away. It keeps running.</p></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ======================= TOUCH ======================= -->
-<section id="touch" class="section touch">
-  <div class="touch-copy">
-    <h2>Your phone becomes the touch screen.</h2>
-    <p>
-      Pair once, and the phone mirrors the board. Tap a flap to change that
-      letter. Type a sentence and it writes itself across the whole board, on
-      the TV, with the clicking and all of it.
-    </p>
-    <ol class="pair-steps">
-      <li>The TV shows a QR code.</li>
-      <li>Scan it with any phone camera.</li>
-      <li>That phone is now a touch screen and a keyboard.</li>
-    </ol>
-  </div>
-  <div class="touch-code">
-    <p class="code-lead">One command, on any machine already on your network:</p>
-    <pre><code>node tools/touch-relay.mjs</code></pre>
-    <p class="code-note">
-      No account, no cloud, no port forwarding. The phone and the TV talk
-      directly over your own wifi, and nothing is sent anywhere else.
-    </p>
-  </div>
-</section>
+  <section id="touch" class="section touch" aria-labelledby="touch-title">
+    <div class="wrap touch-wrap">
+      <div class="touch-copy">
+        <p class="eyebrow"><span class="eyebrow-num">03</span><span class="eyebrow-mark" aria-hidden="true"></span>Touch</p>
+        <h2 id="touch-title">Your phone becomes the touch screen.</h2>
+        <p class="text-lede">Pair once and the phone mirrors the board. Tap a flap to change that letter, or type a sentence and watch it write itself across the TV, clicks included.</p>
+        <ol class="steps">
+          <li><span class="step-num">01</span><div><h3>The TV shows a QR code.</h3></div></li>
+          <li><span class="step-num">02</span><div><h3>Scan it with any phone camera.</h3></div></li>
+          <li><span class="step-num">03</span><div><h3>The phone is now a touch screen and a keyboard.</h3></div></li>
+        </ol>
+      </div>
+      <div class="touch-panels">
+        <div class="relay-card" data-reveal>
+          <div class="relay-head">
+            <span class="relay-label"><i aria-hidden="true"></i>Local relay</span>
+            <button class="copy-btn" type="button" data-copy="node tools/touch-relay.mjs" aria-label="Copy the relay command">
+              <svg class="ic-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+              <svg class="ic-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span class="copy-text">Copy</span>
+            </button>
+          </div>
+          <pre class="relay-code"><code><span class="prompt" aria-hidden="true">$</span>node tools/touch-relay.mjs</code></pre>
+          <p class="relay-note">There is no account or cloud in the middle. The phone and the TV talk directly over your own Wi-Fi, and nothing leaves the room.</p>
+        </div>
+        <div class="remote-card" data-reveal="110">
+          <div class="remote-head">
+            <span class="remote-label"><i aria-hidden="true"></i>Phone remote</span>
+            <span class="remote-hint">Tap a flap</span>
+          </div>
+          <div class="remote-flaps" id="remoteFlaps" role="group" aria-label="Miniature board letters. Tap a flap to flip its letter."></div>
+          <p class="remote-caption">Every tap flips the same letter on the board across the room.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
 </main>
 
-<footer class="footer">
-  <p><strong>FLAPBOARD</strong> is free and open source. Clone it, run it, put it on a wall.</p>
-  <p class="foot-dim">Inspired by Solari departure boards. Not affiliated with Vestaboard, Inc.</p>
+<footer class="footer" id="start" aria-labelledby="footer-title">
+  <div class="wrap footer-top">
+    <div class="footer-cta">
+      <p class="eyebrow eyebrow-light"><span class="eyebrow-mark" aria-hidden="true"></span>04 / Start here</p>
+      <h2 id="footer-title">Put it on the wall.</h2>
+      <p class="footer-lede">Everything runs from this folder. Serve it, open it on a screen, and pair a phone when you want a remote.</p>
+      <div class="footer-actions">
+        <a class="btn btn-brass btn-lg" href="app/">Open the board
+          <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-outline btn-lg" href="https://github.com/0xhzsa/flapboard" rel="noopener">View source
+          <svg class="ic ic-ne" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </a>
+      </div>
+    </div>
+    <ol class="quickstart">
+      <li>
+        <span class="qs-num">01</span>
+        <div class="qs-body">
+          <h3>Serve the board</h3>
+          <div class="qs-line">
+            <code>node serve.js</code>
+            <button class="copy-btn" type="button" data-copy="node serve.js" aria-label="Copy the serve command">
+              <svg class="ic-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+              <svg class="ic-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span class="copy-text">Copy</span>
+            </button>
+          </div>
+          <p>Then open <strong>localhost:8787</strong> in any browser.</p>
+        </div>
+      </li>
+      <li>
+        <span class="qs-num">02</span>
+        <div class="qs-body">
+          <h3>Put it on the TV</h3>
+          <p>Open the same URL from the TV's browser on the same Wi-Fi, then press F for fullscreen.</p>
+        </div>
+      </li>
+      <li>
+        <span class="qs-num">03</span>
+        <div class="qs-body">
+          <h3>Pair a phone</h3>
+          <div class="qs-line">
+            <code>node tools/<wbr>touch-relay.mjs</code>
+            <button class="copy-btn" type="button" data-copy="node tools/touch-relay.mjs" aria-label="Copy the relay command">
+              <svg class="ic-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+              <svg class="ic-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span class="copy-text">Copy</span>
+            </button>
+          </div>
+          <p>Open the printed address on the TV, press Touch, and scan the QR code with the phone.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+  <div class="wrap footer-bottom">
+    <a class="brand brand-light" href="#top" aria-label="Flapboard, back to top">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect class="bm-bg" width="32" height="32" rx="4"/>
+        <rect x="5" y="5.5" width="22" height="9.5" rx="1.5" fill="#d6ad66"/>
+        <rect class="bm-low" x="5" y="17" width="22" height="9.5" rx="1.5"/>
+      </svg>
+      <span class="brand-word">FLAPBOARD</span>
+    </a>
+    <p class="footer-note">Free and open source. Clone it, run it, put it on a wall.<span>Inspired by Solari departure boards. Not affiliated with Vestaboard, Inc.</span></p>
+    <p class="footer-meta">Set in Clash Display, Satoshi and DM Mono.<br>Interior photographs from Unsplash.</p>
+  </div>
+  <p class="footer-word" aria-hidden="true"><span>FLAPBOARD</span></p>
 </footer>
 
+<div id="liveStatus" class="sr-only" role="status" aria-live="polite"></div>
 <script type="module" src="assets/landing.js"></script>
 </body>
 </html>

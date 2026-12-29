@@ -1,5 +1,8 @@
 # FLAPBOARD
 
+**Live landing:** https://0xhzsa.github.io/flapboard/  
+**Open the board:** https://0xhzsa.github.io/flapboard/app/
+
 Turn any TV, monitor or tablet into a retro **split-flap board** — like an old
 airport terminal or a Vestaboard. It runs in the browser: open the URL,
 press `F`, done. Inspired by Solari departure boards; not affiliated with
