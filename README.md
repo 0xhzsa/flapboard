@@ -84,6 +84,7 @@ Any static host works — it's plain HTML/CSS/JS.
 | `S` | setup drawer |
 | `M` | mute / unmute flips |
 | `T` | open the phone pairing panel |
+| `G` | toggle the kinetic gold tile wall (click or use ← → for the next wave) |
 
 Double-click the board also toggles fullscreen. Buttons and cursor hide
 themselves after 3.5 s of inactivity (display mode).
@@ -103,6 +104,7 @@ themselves after 3.5 s of inactivity (display mode).
 | `dwell` | `?dwell=15` | seconds per slide (4–120) |
 | `quiet` | `?quiet=1` | force silent |
 | `demo` | `?demo=1` | preset showreel, changes are not saved |
+| `wall` | `?wall=1` | boot straight into the kinetic gold tile wall |
 | `recipe` | `?recipe=carrot cake` | show that cake (turns the recipe run on) |
 | `runits` | `?runits=us` | recipe units: `metric` (default), `us`, `as-written` |
 | `remote` | `?remote#K7QP` | this device is the phone, paired to room `K7QP` |

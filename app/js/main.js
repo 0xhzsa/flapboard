@@ -15,10 +15,12 @@ import { initDrawer, renderDots, toast, setWeatherStatus } from "./ui.js";
 import { initRemote, initPairing } from "./touch.js";
 import { messageSlide } from "./slides.js";
 import { sound } from "./sound.js";
+import { GoldWall } from "./goldwall.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const settings = loadSettings();
+const startInWall = params.has("wall") && params.get("wall") !== "0";
 
 /* ---------- session URL overrides (not persisted) ---------- */
 if (params.get("city")) settings.city = params.get("city");
@@ -70,6 +72,8 @@ const sessionMessages = msgsParam ? msgsParam.split(";").map((s) => s.trim()).fi
 document.body.dataset.theme = settings.theme;
 
 const board = new Board($("board"));
+let wallMode = false;
+let goldWall = null;
 
 function applySpeed() {
   switch (settings.speed) {
@@ -347,17 +351,30 @@ async function show(i, opts = {}) {
 
 function scheduleNext() {
   clearTimeout(timer);
-  if (paused || drawer.isOpen || lockedSlide) return;
+  if (wallMode || paused || drawer.isOpen || lockedSlide) return;
   // A recipe slide asks for the time it needs to be read. The room can slow the
   // board down further, but never below the point where the text is readable.
   const hint = slides[idx]?.dwell || 0;
   timer = setTimeout(() => show(idx + 1), Math.max(4, settings.dwell, hint) * 1000);
 }
 
-function next() { show(idx + 1); }
-function prev() { show(idx - 1); }
+function next() {
+  if (wallMode) { goldWall?.next(); return; }
+  show(idx + 1);
+}
+function prev() {
+  if (wallMode) { goldWall?.prev(); return; }
+  show(idx - 1);
+}
 
 function togglePause(force, silent) {
+  if (wallMode && goldWall) {
+    const nextPaused = force != null ? force : !goldWall.paused;
+    goldWall.setPaused(nextPaused);
+    if (!silent) toast(nextPaused ? "WALL PAUSED" : "WALL RESUMED");
+    $("status-left").textContent = nextPaused ? "GOLD WALL - PAUSED" : "GOLD WALL";
+    return;
+  }
   paused = force != null ? force : !paused;
   if (!silent) toast(paused ? "ROTATION PAUSED" : "ROTATION RESUMED");
   $("status-left").textContent = paused ? "PAUSED" : "FLAPBOARD";
@@ -368,6 +385,7 @@ function togglePause(force, silent) {
    hands control back to the board after half a minute. */
 let typedTimer = null;
 function showTyped(text) {
+  if (wallMode) return;
   const body = text.trim();
   if (!body) return;
   const { grid, overlay } = messageSlide(body);
@@ -409,6 +427,7 @@ function recordEdit(r, c, ch) {
 }
 
 function softRedraw() {
+  if (wallMode) return;
   rebuild();
   const slide = slides[idx];
   applyEdits(slide);
@@ -433,6 +452,7 @@ function softRedraw() {
 }
 
 function updateStatus() {
+  if (wallMode) return;
   const parts = [];
   if (data.weather && data.weather.city) {
     const u = settings.units;
@@ -529,18 +549,63 @@ function toggleFullscreen() {
 $("btn-full").onclick = toggleFullscreen;
 $("board").ondblclick = toggleFullscreen;
 
+/* ---------- gold wall (kinetic art mode) ---------- */
+function setWallMode(on, { silent = false } = {}) {
+  on = !!on;
+  if (on === wallMode || REMOTE_MODE) return;
+  wallMode = on;
+  document.body.classList.toggle("wall-mode", on);
+  const btn = $("btn-gold");
+  btn.textContent = on ? "BOARD" : "GOLD";
+  btn.title = on ? "Back to the split-flap board (G)" : "Gold tile wall (G)";
+  btn.setAttribute("aria-pressed", String(on));
+  if (on) {
+    clearTimeout(timer);
+    drawer.close();
+    if (!goldWall) {
+      goldWall = new GoldWall($("goldwall"), {
+        onMeta: ({ name, number, total }) => {
+          $("status-left").textContent = "GOLD WALL";
+          $("status-right").textContent = `${name.toUpperCase()} ${number}/${total} \u00B7 CLICK FOR THE NEXT WAVE`;
+        },
+      });
+    }
+    goldWall.start();
+    if (!silent) toast("GOLD WALL - CLICK FOR THE NEXT WAVE");
+  } else {
+    goldWall?.stop();
+    $("status-left").textContent = paused ? "PAUSED" : "FLAPBOARD";
+    board.layout();
+    updateStatus();
+    scheduleNext();
+  }
+  syncRotateHint();
+}
+$("btn-gold").onclick = () => setWallMode(!wallMode);
+$("btn-setup").onclick = () => {
+  if (wallMode) setWallMode(false);
+  drawer.open();
+};
+
 window.addEventListener("keydown", (e) => {
   if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
   switch (e.key) {
     case "ArrowRight": next(); break;
     case "ArrowLeft": prev(); break;
-    case " ": e.preventDefault(); togglePause(); break;
+    case " ": e.preventDefault(); if (wallMode) goldWall?.next(); else togglePause(); break;
     case "f": case "F": toggleFullscreen(); break;
     case "m": case "M": $("btn-sound").click(); break;
-    case "s": case "S": drawer.isOpen ? drawer.close() : drawer.open(); break;
+    case "s": case "S":
+      if (drawer.isOpen) drawer.close();
+      else {
+        if (wallMode) setWallMode(false);
+        drawer.open();
+      }
+      break;
     case "t": case "T": if (touch) touch.open(); break;
     case "r": case "R": toggleRecipe(); break;
-    case "Escape": drawer.close(); break;
+    case "g": case "G": setWallMode(!wallMode); break;
+    case "Escape": if (wallMode) setWallMode(false); else drawer.close(); break;
   }
 });
 
@@ -560,7 +625,7 @@ poke();
 const rotateHint = $("rotate-hint");
 function syncRotateHint() {
   if (!rotateHint) return;
-  rotateHint.hidden = !(window.innerWidth < 700 && window.innerHeight > window.innerWidth);
+  rotateHint.hidden = wallMode || !(window.innerWidth < 700 && window.innerHeight > window.innerWidth);
 }
 syncRotateHint();
 window.addEventListener("resize", syncRotateHint);
@@ -570,6 +635,11 @@ window.addEventListener("orientationchange", syncRotateHint);
 if (!REMOTE_MODE) {
   (async function boot() {
     rebuild();
+    if (startInWall) {
+      await show(0, { instant: true });
+      setWallMode(true, { silent: true });
+      return;
+    }
     try {
       await board.boot(greetingSlide(new Date()));
     } catch (e) {}
@@ -603,6 +673,7 @@ function buildShareUrl() {
   const msgs = (settings.messages || []).filter(Boolean);
   if (msgs.length) p.set("msg", msgs.join(";"));
   if (settings.slides.recipes) p.set("recipe", settings.recipe || "");
+  if (wallMode) p.set("wall", "1");
   return location.origin + location.pathname.replace(/(index\.html)?$/, "") + "?" + p.toString();
 }
 $("btn-share").onclick = async () => {

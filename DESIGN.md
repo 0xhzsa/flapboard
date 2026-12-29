@@ -86,6 +86,24 @@ literally polished gold plates in a plaster room; the palette is not a default t
 - Reduced motion: animations are removed; the wall becomes a still life of varied tilts with a
   scattering of caught-light plates. Activating changes the still arrangement.
 
+## App gold wall mode
+
+- The board app (`app/`) carries the same wall as an opt-in mode so the default 22 x 6 board is
+  unchanged on boot. Entry points: the GOLD button in the toolbar, the `G` key, or `?wall=1`.
+- `app/js/goldwall.js` (`GoldWall`) generates the 160 `.kw-tile` plates inside `#goldwall` on
+  first use and runs the same four scenes (Ripple, Sweep, Shimmer, Roll). Click, Enter, Space,
+  `←`, `→`, or the toolbar prev/next buttons move through the scenes.
+- `app/css/goldwall.css` scopes every wall rule under `#goldwall` (and `body.wall-mode`) so it
+  never collides with the board's `.tile` / `.face` styles. The bezel turns bronze and the
+  toolbar carries a gold accent while the mode is on; the board is hidden, not destroyed.
+- Entering the wall clears the slide timer and closes the setup drawer; leaving restores the
+  board layout, status line and rotation. `Esc` leaves the wall, and the setup button returns to
+  the board before opening the drawer. In wall mode the `SPACE` key advances the wave instead of
+  pausing the slides, a remote pause freezes the wave, the slide dots are hidden, and SHARE
+  copies a link that boots straight into the wall (`?wall=1`).
+- Mobile portrait keeps the wall inside the viewport, hides the rotate hint, and the toolbar
+  buttons scroll horizontally as before. Reduced motion shows the still life.
+
 ## Live console
 
 - Uses `Board` from `app/js/board.js` and `clockSlide`, `departuresSlide`, `eventsSlide`,

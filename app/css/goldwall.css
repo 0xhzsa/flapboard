@@ -1,0 +1,334 @@
+/* ============================================================
+   GOLD WALL · kinetic art mode for the board display
+   A 16 x 10 field of polished gold plates on black backing.
+   ============================================================ */
+
+body.wall-mode {
+  --page-0: #19120b;
+  --page-1: #070503;
+  --accent: #d6ad66;
+  --chrome-fg: #e8dcc8;
+}
+
+body.wall-mode[data-theme] #chrome {
+  background: linear-gradient(180deg, rgba(18, 13, 8, 0.94), rgba(18, 13, 8, 0.78));
+  border-bottom-color: rgba(214, 173, 102, 0.16);
+}
+
+body.wall-mode #frame {
+  width: min(calc(100vw - 36px), calc((100vh - 148px) * 1.37));
+  width: min(calc(100vw - 36px), calc((100svh - 148px) * 1.37));
+  max-width: 1600px;
+  padding: clamp(8px, 1.2vmin, 16px);
+  border-radius: 18px;
+  background: linear-gradient(148deg, #3a2b19 0%, #1d140c 46%, #2b1f12 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 205, 0.18),
+    inset 0 0 0 1px rgba(20, 14, 8, 0.7),
+    0 34px 90px rgba(0, 0, 0, 0.66),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+body.wall-mode #frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 3;
+  border: 1px solid rgba(214, 173, 102, 0.28);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+body.wall-mode[data-theme] #frame::after {
+  color: rgba(226, 190, 122, 0.42);
+}
+
+body.wall-mode #board,
+body.wall-mode #qr-overlay {
+  display: none;
+}
+
+#btn-gold[aria-pressed="true"] {
+  background: #d6ad66;
+  border-color: #d6ad66;
+  color: #14110c;
+  font-weight: 600;
+}
+
+body.wall-mode .chrome-btn--accent {
+  color: #14110c;
+}
+
+body.wall-mode .chrome-brand svg rect:first-child {
+  fill: #d6ad66;
+}
+
+body.wall-mode #dots {
+  visibility: hidden;
+}
+
+/* ---------- the wall ---------- */
+
+#goldwall {
+  --gw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: clamp(2px, 0.34vw, 5px);
+  padding: clamp(4px, 0.5vw, 7px);
+  border-radius: 4px;
+  background: #080503;
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#goldwall:focus-visible {
+  outline: 2px solid #e6c684;
+  outline-offset: 4px;
+}
+
+#goldwall .kw-tile {
+  position: relative;
+  aspect-ratio: 0.86;
+  perspective: 460px;
+  --wd: 0s;
+  --dur: 6.8s;
+  --amp: 1;
+  --fx: 0deg;
+  --fy: 0deg;
+  --stir-y: 0deg;
+  --stir-x: 0deg;
+  --stir-flash: 0;
+  --ga: 148deg;
+  --g1: #f3d489;
+  --g2: #d9a750;
+  --g3: #a5732d;
+  --g4: #e2b663;
+}
+
+/* reflective tones: each plate mirrors the room a little differently */
+#goldwall .kw-tile[data-tone="0"] {
+  --ga: 144deg;
+  --g1: #fff4d2;
+  --g2: #f0d08a;
+  --g3: #c8984f;
+  --g4: #f7e2ae;
+}
+
+#goldwall .kw-tile[data-tone="1"] {
+  --ga: 151deg;
+  --g1: #f0cf7e;
+  --g2: #d7a64c;
+  --g3: #a06f2b;
+  --g4: #e4b966;
+}
+
+#goldwall .kw-tile[data-tone="2"] {
+  --ga: 143deg;
+  --g1: #e6b662;
+  --g2: #c68c36;
+  --g3: #875820;
+  --g4: #d39a44;
+}
+
+#goldwall .kw-tile[data-tone="3"] {
+  --ga: 156deg;
+  --g1: #d29d49;
+  --g2: #a97228;
+  --g3: #6d4115;
+  --g4: #b98132;
+}
+
+#goldwall .kw-tile[data-tone="4"] {
+  --ga: 138deg;
+  --g1: #f9dfa0;
+  --g2: #e3b45c;
+  --g3: #b07d33;
+  --g4: #eec878;
+}
+
+#goldwall .kw-pivot {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 20%;
+  transform: rotateX(var(--fx)) rotateY(var(--fy));
+  animation: gwWaveX var(--dur) cubic-bezier(0.45, 0, 0.55, 1) var(--wd) infinite;
+}
+
+#goldwall[data-scene="sweep"] .kw-pivot {
+  animation-name: gwWaveY;
+}
+
+#goldwall[data-scene="shimmer"] .kw-pivot {
+  animation-name: gwWaveTilt;
+}
+
+#goldwall[data-scene="roll"] .kw-pivot {
+  animation-name: gwWaveRoll;
+}
+
+#goldwall.is-reset .kw-pivot,
+#goldwall.is-reset .kw-front::after {
+  animation: none;
+}
+
+#goldwall.is-paused .kw-pivot,
+#goldwall.is-paused .kw-front::after {
+  animation-play-state: paused;
+}
+
+@keyframes gwWaveX {
+  0%,
+  100% {
+    transform: rotateX(calc(-8deg * var(--amp))) rotateY(calc(6deg * var(--amp)));
+  }
+  50% {
+    transform: rotateX(calc(32deg * var(--amp))) rotateY(calc(-11deg * var(--amp)));
+  }
+}
+
+@keyframes gwWaveY {
+  0%,
+  100% {
+    transform: rotateX(calc(4deg * var(--amp))) rotateY(calc(-13deg * var(--amp)));
+  }
+  50% {
+    transform: rotateX(calc(-8deg * var(--amp))) rotateY(calc(34deg * var(--amp)));
+  }
+}
+
+@keyframes gwWaveTilt {
+  0%,
+  100% {
+    transform: rotateX(calc(-6deg * var(--amp))) rotateY(calc(-6deg * var(--amp)));
+  }
+  50% {
+    transform: rotateX(calc(27deg * var(--amp))) rotateY(calc(20deg * var(--amp)));
+  }
+}
+
+@keyframes gwWaveRoll {
+  0%,
+  100% {
+    transform: rotateX(calc(-9deg * var(--amp))) rotateY(calc(2deg * var(--amp)));
+  }
+  50% {
+    transform: rotateX(calc(36deg * var(--amp))) rotateY(calc(-4deg * var(--amp)));
+  }
+}
+
+@keyframes gwFlash {
+  0%,
+  38%,
+  62%,
+  100% {
+    opacity: 0.03;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+#goldwall .kw-flap {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--stir-y)) rotateX(var(--stir-x));
+  transition: transform 0.62s var(--gw-ease);
+}
+
+#goldwall.is-stirring .kw-flap {
+  transition-duration: 0.2s;
+}
+
+#goldwall .kw-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(128deg, rgba(255, 255, 252, 0.98) 0%, rgba(255, 246, 214, 0.88) 40%, rgba(255, 230, 176, 0.55) 100%);
+  opacity: 0;
+  transition: opacity 0.24s var(--gw-ease);
+  pointer-events: none;
+}
+
+#goldwall .kw-tile.is-stirred .kw-flap::after {
+  opacity: var(--stir-flash);
+}
+
+#goldwall .kw-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-image:
+    linear-gradient(152deg, rgba(255, 255, 255, 0) 42%, rgba(58, 28, 2, 0.4) 100%),
+    linear-gradient(var(--ga), var(--g1) 0%, var(--g2) 30%, var(--g3) 62%, var(--g4) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 244, 0.82),
+    inset 1px 0 0 rgba(255, 248, 226, 0.3),
+    inset 0 -1px 0 rgba(68, 40, 8, 0.72),
+    inset -1px 0 0 rgba(68, 40, 8, 0.4),
+    0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+#goldwall .kw-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 250, 0.3) 33%, rgba(255, 255, 250, 0) 41%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 55%, rgba(255, 252, 236, 0.16) 61%, rgba(255, 255, 255, 0) 67%),
+    linear-gradient(150deg, rgba(255, 254, 246, 0.28) 0%, rgba(255, 252, 240, 0.05) 28%, rgba(255, 255, 255, 0) 50%);
+  pointer-events: none;
+}
+
+#goldwall .kw-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(124deg, rgba(255, 255, 252, 0.98) 0%, rgba(255, 248, 222, 0.9) 34%, rgba(255, 232, 180, 0.62) 68%, rgba(255, 222, 150, 0.3) 100%);
+  opacity: 0;
+  animation: gwFlash var(--dur) cubic-bezier(0.45, 0, 0.55, 1) var(--wd) infinite;
+  pointer-events: none;
+}
+
+/* ---------- reduced motion: a still wall that still catches the light ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #goldwall .kw-flap,
+  #goldwall.is-stirring .kw-flap {
+    transition: none;
+  }
+
+  #goldwall .kw-flap::after,
+  #goldwall .kw-tile.is-stirred .kw-flap::after {
+    transition: none;
+    opacity: 0;
+  }
+
+  #goldwall[data-scene] .kw-pivot,
+  #goldwall[data-scene] .kw-front::after {
+    animation: none;
+  }
+
+  #goldwall .kw-front::after {
+    opacity: 0;
+  }
+
+  #goldwall .kw-tile.is-flash .kw-front::after {
+    opacity: 0.84;
+  }
+}

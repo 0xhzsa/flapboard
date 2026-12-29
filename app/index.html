@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FLAPBOARD — turn any screen into a split-flap board</title>
-<meta name="description" content="A retro Solari-style split-flap display for any TV or screen. Clock, weather, quotes, markets, scores and your own messages — with real flipping letters and colours.">
+<title>FLAPBOARD - turn any screen into a split-flap board</title>
+<meta name="description" content="A retro Solari-style split-flap display for any TV or screen. Clock, weather, quotes, markets, scores and your own messages, with real flipping letters and colours.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/goldwall.css">
 </head>
 <body data-theme="classic">
 
 <main id="stage">
   <div id="frame">
     <div id="board" role="img" aria-label="Split flap display"></div>
+    <div id="goldwall" role="button" tabindex="0" aria-label="Kinetic gold tile wall, Ripple wave. Activate for the next wave." hidden></div>
     <div id="qr-overlay" hidden><img alt="QR code"></div>
   </div>
   <footer id="statusbar">
@@ -36,6 +38,7 @@
     <button id="btn-next" class="chrome-btn" title="Next slide (→)">▸</button>
     <button id="btn-sound" class="chrome-btn" title="Toggle sound (M)">SND</button>
     <button id="btn-touch" class="chrome-btn" title="Use your phone as a touch screen and keyboard (T)">TOUCH</button>
+    <button id="btn-gold" class="chrome-btn" title="Gold tile wall (G)" aria-pressed="false">GOLD</button>
     <button id="btn-share" class="chrome-btn" title="Copy a setup link for your TVs">SHARE</button>
     <button id="btn-full" class="chrome-btn" title="Fullscreen (F)">FULL</button>
     <button id="btn-setup" class="chrome-btn chrome-btn--accent" title="Settings (S)">SETUP</button>
@@ -85,6 +88,7 @@
     </label>
     <label class="check"><input id="chk-sound" type="checkbox" checked><span>Flip sound</span></label>
     <label class="check"><input id="chk-clean" type="checkbox"><span>Clean mode · hide buttons until mouse moves</span></label>
+    <p class="hint">Press <b>G</b> or the GOLD button in the toolbar for the 16 x 10 kinetic gold tile wall. Click the wall for the next wave.</p>
   </section>
 
   <section class="drawer-section">
@@ -115,7 +119,7 @@
     </label>
     <label class="check"><input id="chk-stats" type="checkbox"><span>Live stats feed (Shopify sales, orders…)</span></label>
     <label class="field">
-      <span>Stats feed URL — paste the HTTPS URL of your feed</span>
+      <span>Stats feed URL - paste the HTTPS URL of your feed</span>
       <input id="inp-stats-url" type="text" placeholder="https://your-relay.example.com/stats" spellcheck="false">
     </label>
     <label class="check"><input id="chk-stocks" type="checkbox"><span>Stock quotes</span></label>
@@ -124,14 +128,14 @@
       <input id="inp-stocks" type="text" value="AAPL,NVDA,MSFT,TSLA" spellcheck="false">
     </label>
     <label class="field">
-      <span>Custom stock feed URL (optional — JSON with price/chg per symbol)</span>
+      <span>Custom stock feed URL (optional - JSON with price/chg per symbol)</span>
       <input id="inp-stock-feed" type="text" placeholder="https://your-relay.example.com/stocks" spellcheck="false">
     </label>
   </section>
 
   <section class="drawer-section">
     <h3>What's on · events</h3>
-    <p class="hint" style="margin:0 0 8px">Fight nights, DJ sets, quizzes — one per line. Optional date first:</p>
+    <p class="hint" style="margin:0 0 8px">Fight nights, DJ sets, quizzes - one per line. Optional date first:</p>
     <label class="field">
       <textarea id="txt-events" rows="4" placeholder="2026-09-12 TITLE FIGHT NIGHT&#10;FRIDAYS QUIZ + WINGS" spellcheck="false"></textarea>
     </label>
@@ -142,7 +146,7 @@
     <h3>Calendar &amp; sound</h3>
     <label class="check"><input id="chk-calendar" type="checkbox"><span>Calendar slide (iCal link)</span></label>
     <label class="field">
-      <span>iCal URL — Google Calendar → Settings → Secret address (.ics)</span>
+      <span>iCal URL - Google Calendar → Settings → Secret address (.ics)</span>
       <input id="inp-cal-url" type="text" placeholder="https://calendar.google.com/calendar/ical/..." spellcheck="false">
     </label>
     <label class="check"><input id="chk-nowplaying" type="checkbox"><span>Now Playing slide</span></label>
@@ -200,7 +204,7 @@
     <h3>Your board</h3>
     <label class="check"><input id="chk-messages" type="checkbox" checked><span>Rotate my messages</span></label>
     <label class="field">
-      <span>Messages — one per slide. Use | for line breaks.</span>
+      <span>Messages - one per slide. Use | for line breaks.</span>
       <textarea id="txt-messages" rows="6" spellcheck="false"></textarea>
     </label>
     <p class="hint">Schedule messages by time or day:<br>
@@ -209,7 +213,7 @@
       QR code slide: <code>QR https://your-menu.com|SCAN FOR MENU</code>
     </p>
     <label class="field">
-      <span>Agenda shown on "Today" slide — one per line</span>
+      <span>Agenda shown on "Today" slide - one per line</span>
       <textarea id="txt-agenda" rows="4" placeholder="09:30 STANDUP" spellcheck="false"></textarea>
     </label>
     <label class="check"><input id="chk-agenda" type="checkbox" checked><span>Show agenda slide</span></label>
@@ -222,7 +226,7 @@
 
   <section class="drawer-section drawer-foot">
     <button id="btn-done" class="primary-btn">DONE</button>
-    <p class="hint">Keys: ← → slides · SPACE pause · F fullscreen · S setup · M sound</p>
+    <p class="hint">Keys: ← → slides · SPACE pause · F fullscreen · S setup · M sound · G gold wall</p>
   </section>
 </aside>
 
